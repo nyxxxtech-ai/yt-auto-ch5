@@ -1,6 +1,5 @@
 {
   "topics": [
-    "The hidden Herm\u00e8s purchase history algorithm that forces elite clients to spend thousands on unwanted plates before earning the right to buy a Birkin.",
     "Why the Bab el-Mandeb strait closure forces mega-container ships to burn millions in extra fuel bypassing Africa's Cape of Good Hope.",
     "How airline booking engines silently deploy device-tracking cookies to dynamically alter seat tier prices based on your computer model and battery status.",
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
@@ -89,9 +88,10 @@
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
+    "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers"
   ],
-  "subcluster_idx": 4,
+  "subcluster_idx": 0,
   "fallback_idx": 20,
-  "call_count": 401
+  "call_count": 402
 }
