@@ -1,6 +1,5 @@
 {
   "topics": [
-    "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
     "The Synthetic Diamond Threat: How lab-grown gemstones are terrifying luxury cartels by proving physical perfection destroys artificial rarity value.",
     "How TSMC semiconductor foundries maintain pristine cleanroom air purity by requiring robotic automated guided vehicles to transport silicon wafers inside sealed vacuum pods.",
     "Why warehouse clubs deliberately keep their iconic rotisserie chickens priced below cost to trap buyers into spending hundreds on impulse items.",
@@ -89,9 +88,10 @@
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
+    "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers",
     "Loss-Leader Milk Wars: How mega-supermarkets weaponize gallon milk prices below wholesale cost to bankrupt independent grocers"
   ],
-  "subcluster_idx": 3,
+  "subcluster_idx": 4,
   "fallback_idx": 20,
-  "call_count": 410
+  "call_count": 411
 }
