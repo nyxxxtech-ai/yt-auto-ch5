@@ -149,7 +149,10 @@ def main():
             script = phase2.generate_script(topic, args.format)
             with open(script_json_path, "w") as f:
                 json.dump(script, f, indent=2)
-        print(f"Generated title: '{script['title']}'")
+        from pipeline.config import CHANNEL_NICHE
+        channel_niche = topic.get("niche") or os.environ.get("CHANNEL_NICHE") or CHANNEL_NICHE or "general"
+        script["channel"] = channel_niche
+        print(f"Generated title: '{script['title']}' [niche={channel_niche}]")
         
         print(f"[Phase 3] Generating TTS audio ({len(script['segments'])} segments)...")
         audio_files = phase3.generate_audio(script)
@@ -163,8 +166,6 @@ def main():
         used_urls = set()
         urls_lock = threading.Lock()
         broll_files = [None] * len(script["segments"])
-        from pipeline.config import CHANNEL_NICHE
-        channel_niche = topic.get("niche") or os.environ.get("CHANNEL_NICHE") or CHANNEL_NICHE or "general"
         print(f"[Phase 4] Using channel niche priority: '{channel_niche}' (parallel 3x worker pool)")
 
         def _fetch_segment_broll(idx, seg):
@@ -347,10 +348,11 @@ def main():
                         print(f"[Surgical Action] Video health check failed ({health_reason}). Halting publish.")
                         sys.exit(1)
                 
+            repair_guard_s = int(os.environ.get("JUDGE_REPAIR_GUARD_SECONDS", str(max(2400, runtime_guard_s - 900))))
             print(f"[Judge AI] Re-fetching B-roll for failed segments {failed_segs}...")
             for idx in failed_segs:
-                if time.time() - pipeline_start_time > 2400:
-                    print("[Judge AI] Total pipeline runtime exceeded 40m during segment repair. Halting segment repair to avoid workflow timeout.")
+                if time.time() - pipeline_start_time > repair_guard_s:
+                    print(f"[Judge AI] Total pipeline runtime exceeded {repair_guard_s // 60}m during segment repair. Halting segment repair to avoid workflow timeout.")
                     break
                 if idx < 0 or idx >= len(script["segments"]):
                     print(f"Warning: Invalid failed segment index: {idx}")
@@ -419,7 +421,7 @@ def main():
                 broll_files[idx] = old_b
             final_video = phase7.assemble_video(broll_files, audio_files, captions_ass, music_path, script, args.format)
 
-        # ── Attach Rotating Outro Ad Bumper ──
+        # ── Attach Rotating Interactive Enterprise Portfolio Bumper (4.0s) ──
         bumpers_dir = "assets/bumpers"
         bumper_files = []
         if os.path.exists(bumpers_dir):
@@ -437,8 +439,9 @@ def main():
             bumper_path = "assets/ad_bumper_ch1.mp4"
             print(f"[Phase 7b] Fallback outro ad selected: {os.path.basename(bumper_path)}")
 
-        if bumper_path and os.path.exists(bumper_path) and args.format == "short":
-            print(f"[Phase 7b] Appending Outro Ad Bumper ({os.path.basename(bumper_path)})...")
+        # ── Shorts Outro Bumper: disabled by default so 9:16 Shorts keep an unbroken infinite loop & full -14 LUFS loudness ──
+        if bumper_path and os.path.exists(bumper_path) and args.format == "short" and os.environ.get("ENABLE_SHORTS_BUMPER") == "1":
+            print(f"[Phase 7b] Appending Interactive Enterprise Bumper ({os.path.basename(bumper_path)})...")
             try:
                 concat_list = "output/concat_bumper_list.txt"
                 with open(concat_list, "w") as f:
@@ -453,7 +456,7 @@ def main():
                 if res.returncode == 0 and os.path.exists(final_with_ad) and os.path.getsize(final_with_ad) > 1000:
                     import shutil
                     shutil.move(final_with_ad, final_video)
-                    print(f"[Phase 7b] Outro ad appended successfully via stream copy to {final_video}.")
+                    print(f"[Phase 7b] Enterprise bumper appended successfully via stream copy to {final_video}.")
                 else:
                     print(f"[Phase 7b] Direct copy concat fallback; re-encoding transition...")
                     cmd_reencode = [
@@ -469,7 +472,7 @@ def main():
                     if res2.returncode == 0 and os.path.exists(final_with_ad):
                         import shutil
                         shutil.move(final_with_ad, final_video)
-                        print(f"[Phase 7b] Outro ad appended successfully via re-encode to {final_video}.")
+                        print(f"[Phase 7b] Enterprise bumper appended successfully via re-encode to {final_video}.")
                     else:
                         print(f"[Phase 7b] Warning: Re-encode concat failed: {res2.stderr.decode('utf-8', errors='ignore')}")
             except Exception as b_err:
@@ -513,6 +516,11 @@ def main():
             except Exception as fc_err:
                 print(f"[Generate] Warning: Could not append footage credits to description: {fc_err}")
 
+        # Append enterprise portfolio link to description
+        enterprise_cta = "\n\n🚀 Work with us / Bespoke Web Design & Content Automation:\n• Dream Heights 3D: https://dreamheights-source.vercel.app\n• BioPrac Health SaaS: https://myhealthprac.vercel.app\n• DM 'BUILD' or Tap link in bio"
+        if "dreamheights" not in description_text.lower():
+            description_text = description_text.rstrip() + enterprise_cta
+
         # Save metadata for publish step
         metadata_path = "output/metadata.json"
         metadata = {
@@ -532,6 +540,8 @@ def main():
         keep_files = [
             os.path.basename(final_video),
             os.path.basename(thumbnail),
+            "captions.ass",
+            "music.wav",
             "metadata.json",
             "topic.json",
             "script.json",
